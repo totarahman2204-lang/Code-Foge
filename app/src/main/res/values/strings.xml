@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">CodeForge</string>
+    <string name="editor_tab">Editor</string>
+    <string name="preview_tab">Pratinjau</string>
+    <string name="console_tab">Konsol</string>
+    <string name="open_in_browser">Buka di Browser</string>
+    <string name="new_project">Proyek Baru</string>
+    <string name="new_file">File Baru</string>
+</resources>

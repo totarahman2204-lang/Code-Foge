@@ -1,0 +1,6 @@
+{
+  "name": "CodeForge",
+  "description": "Editor kode Android multi-bahasa lengkap dengan penyorotan sintaks, pengelola proyek, konsol JS, server lokal, dan pratinjau langsung di browser.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
