@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
@@ -43,6 +42,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
@@ -274,7 +274,7 @@ fun CodeForgeWorkspaceScreen(viewModel: EditorViewModel) {
                             )
                         }
 
-                        // Open Directly in External Browser button
+                        // Open Directly in External Browser button (Icon-only)
                         IconButton(
                             onClick = openInExternalBrowser,
                             modifier = Modifier
@@ -282,7 +282,7 @@ fun CodeForgeWorkspaceScreen(viewModel: EditorViewModel) {
                                 .testTag("top_open_browser_button")
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                imageVector = Icons.Default.OpenInBrowser,
                                 contentDescription = "Buka di Browser Eksternal",
                                 tint = palette.textPrimary
                             )

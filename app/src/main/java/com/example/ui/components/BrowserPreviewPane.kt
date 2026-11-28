@@ -31,19 +31,18 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.TabletAndroid
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -219,25 +218,22 @@ fun BrowserPreviewPane(
                     }
                 }
 
-                // External Browser Launch Button
-                Button(
+                // External Browser Launch Button (Icon-only)
+                IconButton(
                     onClick = onOpenInExternalBrowser,
-                    colors = ButtonDefaults.buttonColors(
+                    colors = IconButtonDefaults.iconButtonColors(
                         containerColor = palette.accent,
                         contentColor = if (palette.isDark) Color(0xFF0A0E17) else Color.White
                     ),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.testTag("open_in_browser_button")
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(10.dp))
+                        .testTag("open_in_browser_button")
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "Buka di Browser",
-                        style = MaterialTheme.typography.labelLarge
+                        imageVector = Icons.Default.OpenInBrowser,
+                        contentDescription = "Buka di Browser",
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
