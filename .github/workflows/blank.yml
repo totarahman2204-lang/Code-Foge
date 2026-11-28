@@ -24,8 +24,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME" ]; then
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Install dependencies & Capacitor
         run: |
@@ -70,10 +73,13 @@ jobs:
             npx cap add android
           fi
 
-          # Pastikan cleartext HTTP/HTTPS aman dan SDK selaras di android/variables.gradle
           if [ -f "android/variables.gradle" ]; then
             sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 35/' android/variables.gradle || true
             sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 35/' android/variables.gradle || true
+          fi
+
+          if [ -f "android/app/src/main/AndroidManifest.xml" ]; then
+            sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml || true
           fi
 
           npx cap sync android
