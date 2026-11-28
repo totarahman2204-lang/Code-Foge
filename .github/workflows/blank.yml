@@ -13,28 +13,78 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Prepare Debug Keystore
+      - name: Install dependencies & Capacitor
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          if [ -f package.json ]; then
+            npm install --legacy-peer-deps || npm install
+          else
+            npm init -y
+          fi
+          npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+
+      - name: Prepare web assets & initialize Capacitor
+        run: |
+          rm -rf capacitor.config.json capacitor.config.ts www android
+
+          if [ -f "package.json" ] && grep -q '"build"' package.json; then
+            npm run build || true
           fi
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
+          if [ -d "dist" ] && [ -f "dist/index.html" ]; then
+            WEB_DIR="dist"
+          elif [ -d "build" ] && [ -f "build/index.html" ]; then
+            WEB_DIR="build"
+          else
+            mkdir -p www
+            for item in * .*; do
+              case "$item" in
+                "."|".."|"www"|"android"|"node_modules"|".git"|".github") continue ;;
+              esac
+              if [ -e "$item" ]; then
+                cp -r "$item" www/ 2>/dev/null || true
+              fi
+            done
+            if [ ! -f "www/index.html" ]; then
+              printf '<!doctype html><html><head><meta charset="utf-8"><title>App</title></head><body><h3>App Ready</h3></body></html>\n' > www/index.html
+            fi
+            WEB_DIR="www"
+          fi
+
+          # === GANTI NAMA APLIKASI & PACKAGE ID DI BARIS BAWAH INI ===
+          npx cap init "CodeFoge" "com.totarahman.codefoge" --web-dir="$WEB_DIR"
+          npx cap add android
+
+          if [ -f "android/variables.gradle" ]; then
+            sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 36/' android/variables.gradle || true
+            sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle || true
+          fi
+
+          if [ -f "android/app/src/main/AndroidManifest.xml" ]; then
+            sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml || true
+          fi
+
+          npx cap sync android
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --no-configuration-cache --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: codeforge-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          # === GANTI NAMA FILE ARTEFAK APK DI BARIS BAWAH INI ===
+          name: code-foge-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
