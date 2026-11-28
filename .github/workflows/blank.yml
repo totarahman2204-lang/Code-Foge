@@ -49,7 +49,7 @@ jobs:
           fi
 
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "CodeFoge" "com.totarahman.codefoge" --web-dir="$WEB_DIR"
+            npx cap init "AppProject" "com.totarahman.appproject" --web-dir="$WEB_DIR"
           fi
 
           if [ ! -d "android" ]; then
@@ -67,5 +67,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: code-foge-apk
+          name: android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
