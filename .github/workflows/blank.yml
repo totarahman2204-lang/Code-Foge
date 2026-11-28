@@ -1,4 +1,39 @@
-      - name: Detect web folder & initialize Capacitor
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies & Capacitor
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            npm init -y
+          fi
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+
+      - name: Build web & initialize Capacitor
         run: |
           rm -rf capacitor.config.json capacitor.config.ts www
 
@@ -26,7 +61,7 @@
             WEB_DIR="www"
           fi
 
-          npx cap init "CodeFoge" "com.totarahman.codefoge" --web-dir="$WEB_DIR"
+          npx cap init "AppProject" "com.totarahman.appproject" --web-dir="$WEB_DIR"
 
           if [ ! -d "android" ]; then
             npx cap add android
@@ -39,3 +74,9 @@
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
