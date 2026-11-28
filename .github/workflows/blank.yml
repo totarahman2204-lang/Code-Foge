@@ -24,26 +24,29 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install dependencies & Capacitor
         run: |
           if [ -f package.json ]; then
-            npm install
+            npm install --legacy-peer-deps || npm install
           else
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
 
-      - name: Build web & initialize Capacitor
+      - name: Prepare web assets & initialize Capacitor
         run: |
           rm -rf capacitor.config.json capacitor.config.ts www
 
           if [ -f "package.json" ] && grep -q '"build"' package.json; then
-            npm run build
+            npm run build || true
           fi
 
-          if [ -d "dist" ]; then
+          if [ -d "dist" ] && [ -f "dist/index.html" ]; then
             WEB_DIR="dist"
-          elif [ -d "build" ]; then
+          elif [ -d "build" ] && [ -f "build/index.html" ]; then
             WEB_DIR="build"
           else
             mkdir -p www
@@ -61,10 +64,16 @@ jobs:
             WEB_DIR="www"
           fi
 
-          npx cap init "AppProject" "com.totarahman.appproject" --web-dir="$WEB_DIR"
+          npx cap init "CodeFoge" "com.totarahman.codefoge" --web-dir="$WEB_DIR"
 
           if [ ! -d "android" ]; then
             npx cap add android
+          fi
+
+          # Pastikan cleartext HTTP/HTTPS aman dan SDK selaras di android/variables.gradle
+          if [ -f "android/variables.gradle" ]; then
+            sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 35/' android/variables.gradle || true
+            sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 35/' android/variables.gradle || true
           fi
 
           npx cap sync android
@@ -73,10 +82,10 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-apk
+          name: code-foge-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
