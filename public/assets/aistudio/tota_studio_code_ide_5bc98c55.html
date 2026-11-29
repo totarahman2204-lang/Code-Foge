@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tota Studio Code — Professional Web IDE</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- CodeMirror 5 Core & Themes/Modes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <!-- Language Modes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+    <!-- Addons: CloseBrackets, MatchBrackets, ActiveLine, Lint -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
+    <!-- Linters (JSHint, CSSLint, HTMLHint) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jshint/2.13.6/jshint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/csslint/1.0.5/csslint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/htmlhint/1.1.4/htmlhint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/javascript-lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/css-lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/html-lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/json-lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsonlint/1.6.0/jsonlint.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ide: {
+                            bg: '#0f1117',
+                            sidebar: '#161922',
+                            panel: '#13161f',
+                            header: '#1a1e29',
+                            border: '#262b38',
+                            accent: '#3b82f6',
+                            accentHover: '#2563eb',
+                            text: '#e2e8f0',
+                            muted: '#8b949e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & CodeMirror Overrides for Ultra-Clean IDE Look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #13161f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2b3242;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d465c;
+        }
+
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 13px;
+            line-height: 1.55;
+            background-color: #0f1117 !important;
+            color: #e2e8f0 !important;
+        }
+        @media (min-width: 768px) {
+            .CodeMirror {
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        }
+        .CodeMirror-gutters {
+            background-color: #0f1117 !important;
+            border-right: 1px solid #1e2330 !important;
+            padding-right: 6px;
+        }
+        .CodeMirror-linenumber {
+            color: #4b5563 !important;
+        }
+        .CodeMirror-activeline-background {
+            background: rgba(59, 130, 246, 0.08) !important;
+        }
+        .CodeMirror-selected {
+            background: rgba(59, 130, 246, 0.25) !important;
+        }
+        .CodeMirror-lint-tooltip {
+            background-color: #1e222d !important;
+            border: 1px solid #ef4444 !important;
+            color: #f8fafc !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12px !important;
+            border-radius: 6px !important;
+            padding: 6px 10px !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+            z-index: 9999 !important;
+        }
+        /* Status Bar Notification Pulse */
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .status-flash {
+            animation: statusPulse 0.8s ease-in-out 2;
+        }
+        /* Hide scrollbar for horizontal touch toolbars on Android */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-ide-bg text-ide-text font-sans h-[100dvh] w-screen overflow-hidden flex flex-col select-none">
+
+    <!-- TOP MENU / TOOLBAR (ANDROID TOUCH FRIENDLY) -->
+    <header class="h-12 bg-ide-header border-b border-ide-border px-2 sm:px-3 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-20">
+        <!-- Brand & Menu -->
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+            <button id="toggleSidebarBtn" class="p-2 rounded-lg hover:bg-white/10 active:bg-white/15 text-ide-muted hover:text-white transition lg:hidden shrink-0" title="Toggle Explorer">
+                <i data-lucide="panel-left" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <i data-lucide="code-2" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="text-sm font-bold tracking-tight text-white leading-none">Tota Studio Code</h1>
+                    <span class="text-[10px] text-blue-400 font-medium tracking-wider uppercase">Universal IDE v2.6</span>
+                </div>
+            </div>
+
+            <!-- File Operations -->
+            <div class="h-5 w-[1px] bg-ide-border mx-0.5 hidden md:block"></div>
+            <div class="flex items-center gap-1">
+                <button onclick="openNewFileModal()" class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 active:bg-white/15 text-slate-200 transition" title="File Baru (Ctrl+N)">
+                    <i data-lucide="file-plus" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-blue-400"></i>
+                    <span class="hidden md:inline">Baru</span>
+                </button>
+                <button onclick="openDeviceFile()" class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 active:bg-white/15 text-slate-200 transition" title="Buka File dari Perangkat">
+                    <i data-lucide="folder-open" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
+                    <span class="hidden md:inline">Buka</span>
+                </button>
+                <button onclick="saveCurrentFile(false)" class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 active:bg-white/15 text-slate-200 transition" title="Simpan ke Perangkat (Ctrl+S)">
+                    <i data-lucide="save" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400"></i>
+                    <span class="hidden md:inline">Simpan</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Center: Undo/Redo & Auto-Save Interval -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Undo / Redo Controls (Larger Touch Targets for Android) -->
+            <div class="flex items-center bg-ide-bg border border-ide-border rounded-lg p-0.5">
+                <button id="undoBtn" onclick="performUndo()" disabled class="p-2 sm:p-1.5 rounded-md text-ide-muted hover:text-white active:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition" title="Undo (Ctrl+Z)">
+                    <i data-lucide="undo-2" class="w-4 h-4"></i>
+                </button>
+                <div class="w-[1px] h-4 bg-ide-border"></div>
+                <button id="redoBtn" onclick="performRedo()" disabled class="p-2 sm:p-1.5 rounded-md text-ide-muted hover:text-white active:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition" title="Redo (Ctrl+Y)">
+                    <i data-lucide="redo-2" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Auto-Save Selector -->
+            <div class="hidden sm:flex items-center gap-1.5 bg-ide-bg border border-ide-border rounded-lg px-2.5 py-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-400"></i>
+                <span class="text-[11px] text-ide-muted hidden xl:inline">Auto-Save:</span>
+                <select id="autoSaveSelect" onchange="updateAutoSaveInterval(this.value)" class="bg-transparent text-xs text-slate-200 font-medium focus:outline-none cursor-pointer">
+                    <option value="0" class="bg-ide-header">Mati</option>
+                    <option value="300000" selected class="bg-ide-header">5 Menit</option>
+                    <option value="900000" class="bg-ide-header">15 Menit</option>
+                    <option value="1800000" class="bg-ide-header">30 Menit</option>
+                    <option value="3600000" class="bg-ide-header">1 Jam</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Right: Language Selector & Run/Preview -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <select id="languageSelect" onchange="changeLanguageManual(this.value)" class="hidden md:block bg-ide-bg border border-ide-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer">
+                <option value="htmlmixed">HTML / Web</option>
+                <option value="javascript">JavaScript (ES6+)</option>
+                <option value="css">CSS3</option>
+                <option value="python">Python 3</option>
+                <option value="text/x-c++src">C / C++</option>
+                <option value="text/x-java">Java</option>
+                <option value="application/x-httpd-php">PHP</option>
+                <option value="text/x-sql">SQL</option>
+                <option value="application/json">JSON</option>
+                <option value="markdown">Markdown</option>
+            </select>
+
+            <button onclick="runAndPreview()" class="flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white shadow-lg shadow-emerald-600/20 transition active:scale-95">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                <span>Run</span>
+                <span class="hidden sm:inline">/ Preview</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- BACKDROP OVERLAY FOR ANDROID SIDEBAR -->
+        <div id="sidebarBackdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-20 lg:hidden"></div>
+
+        <!-- SIDEBAR: EXPLORER & SETTINGS -->
+        <aside id="sidebar" class="w-72 sm:w-64 bg-ide-sidebar border-r border-ide-border flex flex-col shrink-0 transition-transform duration-200 fixed lg:static inset-y-0 left-0 z-30 -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none">
+            <!-- Explorer Header -->
+            <div class="h-11 lg:h-9 px-3 border-b border-ide-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs lg:text-[11px] font-bold uppercase tracking-wider text-ide-muted">Explorer</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="openNewFileModal()" class="p-1.5 lg:p-1 rounded hover:bg-white/10 text-ide-muted hover:text-white" title="Tambah File">
+                        <i data-lucide="plus" class="w-4 h-4 lg:w-3.5 lg:h-3.5"></i>
+                    </button>
+                    <button onclick="openDeviceFile()" class="p-1.5 lg:p-1 rounded hover:bg-white/10 text-ide-muted hover:text-white" title="Impor File Perangkat">
+                        <i data-lucide="upload" class="w-4 h-4 lg:w-3.5 lg:h-3.5"></i>
+                    </button>
+                    <button onclick="closeMobileSidebar()" class="p-1.5 rounded hover:bg-white/10 text-ide-muted hover:text-white lg:hidden" title="Tutup Sidebar">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- File List -->
+            <div id="fileList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Mobile Language & Auto-Save Settings (Visible on Android/Mobile) -->
+            <div class="p-3 border-t border-ide-border space-y-2.5 md:hidden bg-ide-header/40">
+                <div>
+                    <label class="text-[11px] text-ide-muted block mb-1">Bahasa Pemrograman</label>
+                    <select id="mobileLanguageSelect" onchange="changeLanguageManual(this.value)" class="w-full bg-ide-bg border border-ide-border rounded-lg px-2.5 py-2 text-xs text-slate-200">
+                        <option value="htmlmixed">HTML / Web</option>
+                        <option value="javascript">JavaScript (ES6+)</option>
+                        <option value="css">CSS3</option>
+                        <option value="python">Python 3</option>
+                        <option value="text/x-c++src">C / C++</option>
+                        <option value="text/x-java">Java</option>
+                        <option value="application/x-httpd-php">PHP</option>
+                        <option value="text/x-sql">SQL</option>
+                        <option value="application/json">JSON</option>
+                        <option value="markdown">Markdown</option>
+                    </select>
+                </div>
+                <div class="sm:hidden">
+                    <label class="text-[11px] text-ide-muted block mb-1">Interval Auto-Save</label>
+                    <select onchange="updateAutoSaveInterval(this.value)" id="mobileAutoSaveSelect" class="w-full bg-ide-bg border border-ide-border rounded-lg px-2.5 py-2 text-xs text-slate-200">
+                        <option value="0">Mati</option>
+                        <option value="300000" selected>Setiap 5 Menit</option>
+                        <option value="900000">Setiap 15 Menit</option>
+                        <option value="1800000">Setiap 30 Menit</option>
+                        <option value="3600000">Setiap 1 Jam</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Device Storage Status Box -->
+            <div class="p-3 bg-ide-bg/60 border-t border-ide-border text-xs space-y-1.5">
+                <div class="flex items-center justify-between text-ide-muted">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5 text-blue-400"></i>
+                        Penyimpanan Perangkat
+                    </span>
+                    <span id="fsApiBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 font-medium">Siap</span>
+                </div>
+                <p id="autoSaveCountdownText" class="text-[11px] text-ide-muted truncate">Auto-save aktif (5 menit)</p>
+            </div>
+        </aside>
+
+        <!-- EDITOR + BOTTOM PANEL + PREVIEW SPLIT -->
+        <main class="flex-1 flex flex-col min-w-0 bg-ide-bg relative">
+            <!-- Open Tabs Bar -->
+            <div id="tabsBar" class="h-10 lg:h-9 bg-ide-panel border-b border-ide-border flex items-center overflow-x-auto no-scrollbar shrink-0">
+                <!-- Tabs injected via JS -->
+            </div>
+
+            <!-- Split Area: Code Editor & Live Preview -->
+            <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+                
+                <!-- Left/Top: Code Editor & Problems Drawer -->
+                <div class="flex-1 flex flex-col min-w-0 min-h-0 border-b lg:border-b-0 lg:border-r border-ide-border">
+                    <!-- CodeMirror Container -->
+                    <div class="flex-1 relative min-h-0 overflow-hidden">
+                        <textarea id="codeEditor"></textarea>
+                    </div>
+
+                    <!-- ANDROID QUICK CODING SYMBOL BAR (Memudahkan mengetik simbol di keyboard HP Android) -->
+                    <div class="h-9 bg-ide-header border-t border-ide-border px-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0 lg:hidden">
+                        <button type="button" onclick="insertSnippet('  ')" class="px-2.5 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-slate-200 shrink-0">TAB</button>
+                        <button type="button" onclick="insertSnippet('{')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-blue-300 shrink-0">{</button>
+                        <button type="button" onclick="insertSnippet('}')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-blue-300 shrink-0">}</button>
+                        <button type="button" onclick="insertSnippet('(')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-amber-300 shrink-0">(</button>
+                        <button type="button" onclick="insertSnippet(')')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-amber-300 shrink-0">)</button>
+                        <button type="button" onclick="insertSnippet('[')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-emerald-300 shrink-0">[</button>
+                        <button type="button" onclick="insertSnippet(']')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-emerald-300 shrink-0">]</button>
+                        <button type="button" onclick="insertSnippet(';')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-slate-200 shrink-0">;</button>
+                        <button type="button" onclick="insertSnippet('=')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-slate-200 shrink-0">=</button>
+                        <button type="button" onclick="insertSnippet('<')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-pink-300 shrink-0">&lt;</button>
+                        <button type="button" onclick="insertSnippet('>')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-pink-300 shrink-0">&gt;</button>
+                        <button type="button" onclick="insertSnippet('/')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-slate-200 shrink-0">/</button>
+                        <button type="button" onclick="insertSnippet('&quot;')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-slate-200 shrink-0">"</button>
+                        <button type="button" onclick="insertSnippet('\'')" class="px-3 py-1 rounded bg-white/5 active:bg-blue-600 text-xs font-mono text-slate-200 shrink-0">'</button>
+                    </div>
+
+                    <!-- Realtime Problems & Console Drawer -->
+                    <div id="bottomDrawer" class="h-36 sm:h-44 bg-ide-panel border-t border-ide-border flex flex-col shrink-0 transition-all duration-200">
+                        <!-- Drawer Tabs -->
+                        <div class="h-9 sm:h-8 px-3 border-b border-ide-border flex items-center justify-between bg-ide-header/50">
+                            <div class="flex items-center gap-3 sm:gap-4">
+                                <button onclick="switchBottomTab('problems')" id="tabProblems" class="text-xs font-semibold text-white border-b-2 border-blue-500 h-9 sm:h-8 flex items-center gap-1.5">
+                                    <span>Problems</span>
+                                    <span id="errorCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400">0</span>
+                                </button>
+                                <button onclick="switchBottomTab('console')" id="tabConsole" class="text-xs font-medium text-ide-muted hover:text-white h-9 sm:h-8 flex items-center gap-1.5">
+                                    <span>Console</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="clearConsole()" class="text-[11px] text-ide-muted hover:text-white px-2 py-1 rounded hover:bg-white/5">Bersihkan</button>
+                                <button onclick="toggleBottomDrawer()" class="text-ide-muted hover:text-white p-1.5 rounded hover:bg-white/5" title="Minimize/Expand Panel">
+                                    <i data-lucide="chevrons-up-down" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Problems List View -->
+                        <div id="problemsView" class="flex-1 overflow-y-auto p-2 space-y-1 font-mono text-xs">
+                            <div class="flex items-center gap-2 text-emerald-400 p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                                <span>Tidak ada error sintaks terdeteksi. Kode bersih!</span>
+                            </div>
+                        </div>
+
+                        <!-- Console Output View -->
+                        <div id="consoleView" class="hidden flex-1 overflow-y-auto p-2.5 space-y-1.5 font-mono text-xs text-slate-300">
+                            <div class="text-ide-muted italic">// Tekan tombol "Run" untuk menjalankan program...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right/Overlay: Live Preview Window (Full-screen overlay on Android, Split pane on Desktop) -->
+                <div id="previewPane" class="hidden fixed inset-0 z-40 lg:static lg:z-auto lg:flex lg:w-[45%] flex-col bg-white shrink-0">
+                    <!-- Preview Header -->
+                    <div class="h-11 lg:h-9 bg-ide-header border-b border-ide-border px-3 flex items-center justify-between text-slate-200 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="text-xs font-semibold ml-1.5 text-white">Live Preview & Runtime</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="runAndPreview()" class="flex items-center gap-1 px-2.5 py-1 rounded bg-white/10 hover:bg-white/15 text-xs text-white" title="Refresh Preview">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                <span class="lg:hidden">Muat Ulang</span>
+                            </button>
+                            <button onclick="togglePreviewPane()" class="flex items-center gap-1 px-2.5 py-1 rounded bg-red-500/20 hover:bg-red-500/30 text-xs text-red-300" title="Tutup Preview">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                <span class="lg:hidden">Kembali ke Kode</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Iframe Sandbox -->
+                    <iframe id="previewFrame" class="flex-1 w-full h-full bg-white border-0" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- BOTTOM STATUS BAR (WITH REALTIME NOTIFICATION BANNER) -->
+    <footer id="statusBar" class="h-7 bg-blue-600 text-white px-2.5 sm:px-3 flex items-center justify-between text-[11px] font-medium shrink-0 transition-colors duration-300 z-30">
+        <!-- Left Status: Error Summary & Live Run Notification -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <!-- Realtime Error/Warning Counter -->
+            <button onclick="switchBottomTab('problems')" class="flex items-center gap-1 hover:bg-black/15 px-1.5 py-0.5 rounded transition shrink-0">
+                <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                <span id="statusErrorCount">0</span>
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 ml-1"></i>
+                <span id="statusWarningCount">0</span>
+            </button>
+
+            <div class="h-3.5 w-[1px] bg-white/25 shrink-0"></div>
+
+            <!-- Dynamic Notification Area in Status Bar -->
+            <div id="statusNotification" class="flex items-center gap-1.5 truncate font-semibold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="statusNotificationText" class="truncate">Tota Studio Code siap digunakan.</span>
+            </div>
+        </div>
+
+        <!-- Right Status: Cursor Pos, Auto-Save Timer, Language -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
+            <span id="statusAutoSave" class="inline-flex items-center gap-1 bg-black/15 px-1.5 sm:px-2 py-0.5 rounded">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                <span id="statusTimerLabel">05:00</span>
+            </span>
+            <span id="statusCursor" class="hidden md:inline">Ln 1, Col 1</span>
+            <span id="statusLang" class="uppercase font-bold hidden sm:inline">HTML</span>
+        </div>
+    </footer>
+
+    <!-- HIDDEN FILE INPUT FOR FALLBACK DEVICE READ -->
+    <input type="file" id="fallbackFileInput" class="hidden" onchange="handleFallbackFileRead(event)">
+
+    <!-- MODAL: NEW FILE -->
+    <div id="newFileModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-ide-header border border-ide-border rounded-xl w-full max-w-md p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="file-plus" class="w-4 h-4 text-blue-400"></i>
+                    Buat File Program Baru
+                </h3>
+                <button onclick="closeNewFileModal()" class="text-ide-muted hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-ide-muted mb-1">Nama File (beserta ekstensi)</label>
+                    <input type="text" id="newFileNameInput" placeholder="contoh: app.js, index.html, main.py, style.css" class="w-full bg-ide-bg border border-ide-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="quickFillName('index.html')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.html</button>
+                    <button type="button" onclick="quickFillName('script.js')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.js</button>
+                    <button type="button" onclick="quickFillName('style.css')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.css</button>
+                    <button type="button" onclick="quickFillName('main.py')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.py</button>
+                    <button type="button" onclick="quickFillName('program.cpp')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.cpp</button>
+                    <button type="button" onclick="quickFillName('Main.java')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.java</button>
+                    <button type="button" onclick="quickFillName('data.json')" class="text-[11px] px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300">.json</button>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeNewFileModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300">Batal</button>
+                <button onclick="createNewFile()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">Buat File</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * TOTA STUDIO CODE — CORE IDE ENGINE
+         * Fitur Utama:
+         * 1. Multi-language CodeMirror Editor dengan Realtime Linting (HTML, CSS, JS, JSON + Struktur Bracket semua bahasa)
+         * 2. Status Bar Notifikasi Dinamis saat Run/Preview, Error, dan Save
+         * 3. Baca & Tulis File Perangkat (File System Access API + Download/Upload Fallback)
+         * 4. Auto-Save Terjadwal (1 Jam, 30 Menit, 15 Menit, 5 Menit) dengan Countdown Timer
+         * 5. Full Undo / Redo History Per-File
+         */
+
+        // --- STATE MANAGEMENT ---
+        const DEFAULT_FILES = [
+            {
+                id: 'file-1',
+                name: 'index.html',
+                mode: 'htmlmixed',
+                fileHandle: null,
+                isDirty: false,
+                doc: null,
+                content: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Demo Tota Studio Code</title>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:hover { background: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Halo dari Tota Studio Code! 🚀</h1>
+    <p>Edit kode ini, uji deteksi error realtime, atau klik Run / Preview.</p>
+    <button onclick="sapaUser()">Klik Uji Interaksi</button>
+  </div>
+
+  <script>
+    function sapaUser() {
+      console.log("Tombol berhasil diklik pada " + new Date().toLocaleTimeString());
+      alert("Program berjalan lancar di Tota Studio Code!");
+    }
+  <\/script>
+</body>
+</html>`
+            },
+            {
+                id: 'file-2',
+                name: 'app.js',
+                mode: 'javascript',
+                fileHandle: null,
+                isDirty: false,
+                doc: null,
+                content: `// Contoh JavaScript dengan Realtime Error Detection
+function hitungTotal(harga, jumlah) {
+  const pajak = 0.11;
+  const subtotal = harga * jumlah;
+  return subtotal + (subtotal * pajak);
+}
+
+const totalBayar = hitungTotal(50000, 3);
+console.log("Total Pembayaran (+PPN 11%): Rp " + totalBayar.toLocaleString('id-ID'));
+`
+            },
+            {
+                id: 'file-3',
+                name: 'main.py',
+                mode: 'python',
+                fileHandle: null,
+                isDirty: false,
+                doc: null,
+                content: `# Contoh Program Python di Tota Studio Code
+def fibonacci(n):
+    a, b = 0, 1
+    hasil = []
+    for _ in range(n):
+        hasil.append(a)
+        a, b = b, a + b
+    return hasil
+
+print("Deret Fibonacci:", fibonacci(10))
+`
+            }
+        ];
+
+        let files = [];
+        let activeFileId = null;
+        let editor = null;
+        let currentProblems = [];
+
+        // Auto-save state (default: 5 menit = 300000 ms)
+        let autoSaveIntervalMs = 300000;
+        let autoSaveSecondsLeft = 300;
+        let autoSaveTimerId = null;
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            checkFileSystemApiSupport();
+            initEditor();
+            loadInitialWorkspace();
+            startAutoSaveClock();
+            setupGlobalShortcuts();
+        });
+
+        function checkFileSystemApiSupport() {
+            const badge = document.getElementById('fsApiBadge');
+            if ('showOpenFilePicker' in window) {
+                badge.textContent = 'Native FS API';
+                badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium';
+            } else {
+                badge.textContent = 'Standard Mode';
+                badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-medium';
+            }
+        }
+
+        function initEditor() {
+            const textarea = document.getElementById('codeEditor');
+            editor = CodeMirror.fromTextArea(textarea, {
+                theme: 'dracula',
+                lineNumbers: true,
+                autoCloseBrackets: true,
+                matchBrackets: true,
+                styleActiveLine: true,
+                indentUnit: 2,
+                tabSize: 2,
+                indentWithTabs: false,
+                lint: true,
+                gutters: ['CodeMirror-lint-markers', 'CodeMirror-linenumbers'],
+                extraKeys: {
+                    'Ctrl-S': () => saveCurrentFile(false),
+                    'Cmd-S': () => saveCurrentFile(false),
+                    'Ctrl-Enter': () => runAndPreview(),
+                    'Cmd-Enter': () => runAndPreview()
+                }
+            });
+
+            // Cursor position & Undo/Redo UI sync
+            editor.on('cursorActivity', () => {
+                const pos = editor.getCursor();
+                document.getElementById('statusCursor').textContent = `Ln ${pos.line + 1}, Col ${pos.ch + 1}`;
+            });
+
+            // Realtime change detection -> Lint & History update
+            let lintTimeout = null;
+            editor.on('change', () => {
+                const file = getActiveFile();
+                if (file) {
+                    file.content = editor.getValue();
+                    if (!file.isDirty) {
+                        file.isDirty = true;
+                        renderFileList();
+                        renderTabs();
+                    }
+                    persistToLocalBackup();
+                }
+                updateUndoRedoButtons();
+
+                clearTimeout(lintTimeout);
+                lintTimeout = setTimeout(() => {
+                    runRealtimeDiagnostics();
+                }, 250);
+            });
+        }
+
+        function loadInitialWorkspace() {
+            const saved = localStorage.getItem('tota_studio_workspace_v1');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        files = parsed.map(f => ({
+                            ...f,
+                            fileHandle: null,
+                            doc: CodeMirror.Doc(f.content, f.mode)
+                        }));
+                    }
+                } catch (e) {
+                    console.warn('Gagal memuat backup lokal, menggunakan template default.');
+                }
+            }
+
+            if (files.length === 0) {
+                files = DEFAULT_FILES.map(f => ({
+                    ...f,
+                    doc: CodeMirror.Doc(f.content, f.mode)
+                }));
+            }
+
+            switchToFile(files[0].id);
+            notifyStatusBar('Workspace Tota Studio Code siap. Auto-save aktif setiap 5 menit.', 'info');
+        }
+
+        function persistToLocalBackup() {
+            const serializable = files.map(({ id, name, mode, content, isDirty }) => ({
+                id, name, mode, content, isDirty
+            }));
+            localStorage.setItem('tota_studio_workspace_v1', JSON.stringify(serializable));
+        }
+
+        // --- FILE & TAB MANAGEMENT ---
+        function getActiveFile() {
+            return files.find(f => f.id === activeFileId) || null;
+        }
+
+        function detectModeFromFilename(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const map = {
+                'html': 'htmlmixed',
+                'htm': 'htmlmixed',
+                'js': 'javascript',
+                'mjs': 'javascript',
+                'ts': 'javascript',
+                'jsx': 'javascript',
+                'css': 'css',
+                'scss': 'css',
+                'py': 'python',
+                'c': 'text/x-c++src',
+                'cpp': 'text/x-c++src',
+                'h': 'text/x-c++src',
+                'java': 'text/x-java',
+                'php': 'application/x-httpd-php',
+                'sql': 'text/x-sql',
+                'json': 'application/json',
+                'md': 'markdown'
+            };
+            return map[ext] || 'htmlmixed';
+        }
+
+        function getLanguageLabel(mode) {
+            const labels = {
+                'htmlmixed': 'HTML / Web',
+                'javascript': 'JavaScript',
+                'css': 'CSS3',
+                'python': 'Python',
+                'text/x-c++src': 'C / C++',
+                'text/x-java': 'Java',
+                'application/x-httpd-php': 'PHP',
+                'text/x-sql': 'SQL',
+                'application/json': 'JSON',
+                'markdown': 'Markdown'
+            };
+            return labels[mode] || 'Plain Text';
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (['html', 'htm'].includes(ext)) return { icon: 'file-code', color: 'text-orange-400' };
+            if (['js', 'ts', 'jsx'].includes(ext)) return { icon: 'file-json', color: 'text-yellow-400' };
+            if (['css', 'scss'].includes(ext)) return { icon: 'palette', color: 'text-sky-400' };
+            if (['py'].includes(ext)) return { icon: 'terminal', color: 'text-emerald-400' };
+            if (['json'].includes(ext)) return { icon: 'braces', color: 'text-amber-300' };
+            return { icon: 'file-text', color: 'text-slate-400' };
+        }
+
+        function switchToFile(fileId) {
+            const target = files.find(f => f.id === fileId);
+            if (!target) return;
+
+            activeFileId = fileId;
+            if (!target.doc) {
+                target.doc = CodeMirror.Doc(target.content, target.mode);
+            }
+            editor.swapDoc(target.doc);
+            editor.setOption('mode', target.mode);
+
+            // Update selectors & status bar
+            const langSelect = document.getElementById('languageSelect');
+            const mobileLangSelect = document.getElementById('mobileLanguageSelect');
+            if ([...langSelect.options].some(o => o.value === target.mode)) {
+                langSelect.value = target.mode;
+                if (mobileLangSelect) mobileLangSelect.value = target.mode;
+            }
+            document.getElementById('statusLang').textContent = getLanguageLabel(target.mode);
+
+            renderFileList();
+            renderTabs();
+            updateUndoRedoButtons();
+            runRealtimeDiagnostics();
+
+            // Close sidebar on mobile/Android after selecting file
+            if (window.innerWidth < 1024) {
+                closeMobileSidebar();
+            }
+        }
+
+        function changeLanguageManual(newMode) {
+            const file = getActiveFile();
+            if (!file) return;
+            file.mode = newMode;
+            editor.setOption('mode', newMode);
+            document.getElementById('languageSelect').value = newMode;
+            const mobileLangSelect = document.getElementById('mobileLanguageSelect');
+            if (mobileLangSelect) mobileLangSelect.value = newMode;
+            document.getElementById('statusLang').textContent = getLanguageLabel(newMode);
+            runRealtimeDiagnostics();
+            notifyStatusBar(`Mode bahasa diubah ke ${getLanguageLabel(newMode)}`, 'info');
+        }
+
+        function renderFileList() {
+            const container = document.getElementById('fileList');
+            container.innerHTML = '';
+
+            files.forEach(file => {
+                const isActive = file.id === activeFileId;
+                const { icon, color } = getFileIcon(file.name);
+
+                const row = document.createElement('div');
+                row.className = `group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition ${
+                    isActive ? 'bg-blue-600/20 text-white font-medium border border-blue-500/30' : 'text-slate-300 hover:bg-white/5'
+                }`;
+                row.onclick = () => switchToFile(file.id);
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="${icon}" class="w-4 h-4 shrink-0 ${color}"></i>
+                        <span class="truncate">${file.name}</span>
+                        ${file.isDirty ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="Belum disimpan ke perangkat"></span>' : ''}
+                    </div>
+                    ${files.length > 1 ? `
+                    <button onclick="deleteFile(event, '${file.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500/20 text-ide-muted hover:text-red-400 transition" title="Hapus File">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    </button>` : ''}
+                `;
+                container.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function renderTabs() {
+            const bar = document.getElementById('tabsBar');
+            bar.innerHTML = '';
+
+            files.forEach(file => {
+                const isActive = file.id === activeFileId;
+                const { icon, color } = getFileIcon(file.name);
+
+                const tab = document.createElement('div');
+                tab.className = `h-full px-3 border-r border-ide-border flex items-center gap-2 text-xs cursor-pointer shrink-0 transition ${
+                    isActive ? 'bg-ide-bg text-white border-t-2 border-t-blue-500 font-medium' : 'text-ide-muted hover:text-slate-200 hover:bg-white/5'
+                }`;
+                tab.onclick = () => switchToFile(file.id);
+
+                tab.innerHTML = `
+                    <i data-lucide="${icon}" class="w-3.5 h-3.5 ${color}"></i>
+                    <span>${file.name}</span>
+                    ${file.isDirty ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
+                `;
+                bar.appendChild(tab);
+            });
+            lucide.createIcons();
+        }
+
+        // --- NEW FILE MODAL ---
+        function openNewFileModal() {
+            document.getElementById('newFileModal').classList.remove('hidden');
+            const input = document.getElementById('newFileNameInput');
+            input.value = '';
+            input.focus();
+        }
+
+        function closeNewFileModal() {
+            document.getElementById('newFileModal').classList.add('hidden');
+        }
+
+        function quickFillName(name) {
+            document.getElementById('newFileNameInput').value = name;
+            document.getElementById('newFileNameInput').focus();
+        }
+
+        function createNewFile() {
+            const rawName = document.getElementById('newFileNameInput').value.trim();
+            if (!rawName) return;
+
+            const mode = detectModeFromFilename(rawName);
+            const newFile = {
+                id: 'file-' + Date.now(),
+                name: rawName,
+                mode: mode,
+                fileHandle: null,
+                isDirty: true,
+                content: '',
+                doc: CodeMirror.Doc('', mode)
+            };
+
+            files.push(newFile);
+            closeNewFileModal();
+            switchToFile(newFile.id);
+            persistToLocalBackup();
+            notifyStatusBar(`File baru "${rawName}" berhasil dibuat.`, 'success');
+        }
+
+        function deleteFile(event, fileId) {
+            event.stopPropagation();
+            if (files.length <= 1) return;
+            const idx = files.findIndex(f => f.id === fileId);
+            if (idx === -1) return;
+
+            const removedName = files[idx].name;
+            files.splice(idx, 1);
+            if (activeFileId === fileId) {
+                switchToFile(files[Math.max(0, idx - 1)].id);
+            } else {
+                renderFileList();
+                renderTabs();
+            }
+            persistToLocalBackup();
+            notifyStatusBar(`File "${removedName}" dihapus dari workspace.`, 'info');
+        }
+
+        // --- UNDO & REDO ENGINE ---
+        function performUndo() {
+            if (!editor) return;
+            editor.undo();
+            updateUndoRedoButtons();
+            notifyStatusBar('Undo berhasil dilakukan.', 'info');
+        }
+
+        function performRedo() {
+            if (!editor) return;
+            editor.redo();
+            updateUndoRedoButtons();
+            notifyStatusBar('Redo berhasil dilakukan.', 'info');
+        }
+
+        function updateUndoRedoButtons() {
+            if (!editor) return;
+            const history = editor.historySize();
+            document.getElementById('undoBtn').disabled = history.undo === 0;
+            document.getElementById('redoBtn').disabled = history.redo === 0;
+        }
+
+        // --- REALTIME ERROR & DIAGNOSTICS ENGINE ---
+        function runRealtimeDiagnostics() {
+            const file = getActiveFile();
+            if (!file) return;
+
+            const code = editor.getValue();
+            const mode = file.mode;
+            const problems = [];
+
+            // 1. JavaScript Linting via JSHint
+            if (mode === 'javascript' && typeof JSHINT !== 'undefined') {
+                JSHINT(code, { esversion: 11, asi: true, browser: true, devel: true });
+                (JSHINT.errors || []).forEach(err => {
+                    if (!err) return;
+                    problems.push({
+                        severity: err.code && err.code.startsWith('W') ? 'warning' : 'error',
+                        line: err.line || 1,
+                        col: err.character || 1,
+                        message: err.reason
+                    });
+                });
+            }
+
+            // 2. CSS Linting via CSSLint
+            if (mode === 'css' && typeof CSSLint !== 'undefined') {
+                const res = CSSLint.verify(code);
+                (res.messages || []).forEach(msg => {
+                    problems.push({
+                        severity: msg.type === 'error' ? 'error' : 'warning',
+                        line: msg.line || 1,
+                        col: msg.col || 1,
+                        message: msg.message
+                    });
+                });
+            }
+
+            // 3. HTML Mixed Linting (HTMLHint + Inline <script> JSHint)
+            if (mode === 'htmlmixed') {
+                if (typeof HTMLHint !== 'undefined') {
+                    const hints = HTMLHint.verify(code, {
+                        'tag-pair': true,
+                        'id-unique': true,
+                        'src-not-empty': true,
+                        'attr-no-duplication': true
+                    });
+                    hints.forEach(h => {
+                        problems.push({
+                            severity: h.type === 'error' ? 'error' : 'warning',
+                            line: h.line || 1,
+                            col: h.col || 1,
+                            message: `[HTML] ${h.message}`
+                        });
+                    });
+                }
+
+                // Extract inline <script> blocks and lint them with JSHint
+                const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+                let match;
+                while ((match = scriptRegex.exec(code)) !== null) {
+                    const scriptBody = match[1];
+                    const precedingLines = code.substring(0, match.index).split('\n').length - 1;
+                    if (scriptBody.trim() && typeof JSHINT !== 'undefined') {
+                        JSHINT(scriptBody, { esversion: 11, asi: true, browser: true, devel: true });
+                        (JSHINT.errors || []).forEach(err => {
+                            if (!err) return;
+                            problems.push({
+                                severity: 'error',
+                                line: precedingLines + (err.line || 1),
+                                col: err.character || 1,
+                                message: `[JS Inline] ${err.reason}`
+                            });
+                        });
+                    }
+                }
+            }
+
+            // 4. JSON Validation
+            if (mode === 'application/json') {
+                try {
+                    if (code.trim()) JSON.parse(code);
+                } catch (e) {
+                    problems.push({
+                        severity: 'error',
+                        line: 1,
+                        col: 1,
+                        message: `JSON Syntax Error: ${e.message}`
+                    });
+                }
+            }
+
+            // 5. Universal Bracket / Parenthesis Balance Checker (Python, C++, Java, PHP, SQL, etc.)
+            const bracketErrors = checkBracketBalance(code);
+            bracketErrors.forEach(bErr => problems.push(bErr));
+
+            currentProblems = problems;
+            renderProblemsUI(problems);
+        }
+
+        function checkBracketBalance(code) {
+            const stack = [];
+            const pairs = { '(': ')', '[': ']', '{': '}' };
+            const closing = { ')': '(', ']': '[', '}': '{' };
+            const errors = [];
+            const lines = code.split('\n');
+
+            let inSingleQuote = false;
+            let inDoubleQuote = false;
+
+            for (let l = 0; l < lines.length; l++) {
+                const lineText = lines[l];
+                for (let c = 0; c < lineText.length; c++) {
+                    const ch = lineText[c];
+                    const prev = c > 0 ? lineText[c - 1] : '';
+
+                    if (ch === "'" && !inDoubleQuote && prev !== '\\') inSingleQuote = !inSingleQuote;
+                    if (ch === '"' && !inSingleQuote && prev !== '\\') inDoubleQuote = !inDoubleQuote;
+                    if (inSingleQuote || inDoubleQuote) continue;
+
+                    if (pairs[ch]) {
+                        stack.push({ char: ch, line: l + 1, col: c + 1 });
+                    } else if (closing[ch]) {
+                        if (stack.length === 0 || stack[stack.length - 1].char !== closing[ch]) {
+                            errors.push({
+                                severity: 'error',
+                                line: l + 1,
+                                col: c + 1,
+                                message: `Tanda kurung penutup '${ch}' tidak memiliki pasangan pembuka.`
+                            });
+                        } else {
+                            stack.pop();
+                        }
+                    }
+                }
+            }
+
+            stack.forEach(unclosed => {
+                errors.push({
+                    severity: 'error',
+                    line: unclosed.line,
+                    col: unclosed.col,
+                    message: `Tanda kurung pembuka '${unclosed.char}' belum ditutup.`
+                });
+            });
+
+            return errors;
+        }
+
+        function renderProblemsUI(problems) {
+            const list = document.getElementById('problemsView');
+            const badge = document.getElementById('errorCountBadge');
+            const statusErr = document.getElementById('statusErrorCount');
+            const statusWarn = document.getElementById('statusWarningCount');
+
+            const errCount = problems.filter(p => p.severity === 'error').length;
+            const warnCount = problems.filter(p => p.severity !== 'error').length;
+
+            badge.textContent = problems.length;
+            statusErr.textContent = window.innerWidth < 640 ? `${errCount}` : `${errCount} Error`;
+            statusWarn.textContent = window.innerWidth < 640 ? `${warnCount}` : `${warnCount} Warning`;
+
+            if (errCount > 0) {
+                badge.className = 'px-1.5 py-0.2 rounded-full text-[10px] bg-red-500/20 text-red-400 font-bold';
+            } else if (warnCount > 0) {
+                badge.className = 'px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-400 font-bold';
+            } else {
+                badge.className = 'px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400';
+            }
+
+            if (problems.length === 0) {
+                list.innerHTML = `
+                    <div class="flex items-center gap-2 text-emerald-400 p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                        <span>Tidak ada error sintaks terdeteksi. Kode siap dijalankan!</span>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            list.innerHTML = problems.map(p => {
+                const isErr = p.severity === 'error';
+                return `
+                    <div onclick="jumpToLine(${p.line}, ${p.col})" class="flex items-start justify-between gap-2 p-2 rounded-lg cursor-pointer transition ${
+                        isErr ? 'bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/20' : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20'
+                    }">
+                        <div class="flex items-start gap-2 min-w-0">
+                            <i data-lucide="${isErr ? 'x-circle' : 'alert-triangle'}" class="w-4 h-4 shrink-0 mt-0.5 ${isErr ? 'text-red-400' : 'text-amber-400'}"></i>
+                            <span class="break-words">${escapeHtml(p.message)}</span>
+                        </div>
+                        <span class="text-[11px] opacity-75 shrink-0 font-semibold">[Ln ${p.line}, Col ${p.col}]</span>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function jumpToLine(line, col) {
+            editor.focus();
+            editor.setCursor({ line: Math.max(0, line - 1), ch: Math.max(0, col - 1) });
+        }
+
+        // --- RUN / PREVIEW & STATUS BAR NOTIFICATION ---
+        function runAndPreview() {
+            runRealtimeDiagnostics();
+            const file = getActiveFile();
+            if (!file) return;
+
+            const errCount = currentProblems.filter(p => p.severity === 'error').length;
+
+            // Tampilkan notifikasi pada Bilah Status saat Run / Preview
+            if (errCount > 0) {
+                notifyStatusBar(
+                    `PERINGATAN RUN: Ditemukan ${errCount} error pada "${file.name}" (Baris ${currentProblems[0].line}). Periksa panel Problems!`,
+                    'error'
+                );
+                switchBottomTab('problems');
+            } else {
+                notifyStatusBar(
+                    `BERHASIL RUN & PREVIEW: "${file.name}" berjalan tanpa error (${new Date().toLocaleTimeString()}).`,
+                    'success'
+                );
+            }
+
+            // Buka Preview Pane otomatis jika tersembunyi
+            const previewPane = document.getElementById('previewPane');
+            previewPane.classList.remove('hidden');
+            previewPane.classList.add('flex');
+
+            const frame = document.getElementById('previewFrame');
+            const code = editor.getValue();
+
+            // Bridge console.log & runtime error dari iframe ke Output/Console IDE
+            const runtimeBridge = `
+                <script>
+                    (function() {
+                        const send = (type, args) => {
+                            window.parent.postMessage({
+                                source: 'tota-preview',
+                                type: type,
+                                message: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')
+                            }, '*');
+                        };
+                        const origLog = console.log;
+                        const origErr = console.error;
+                        const origWarn = console.warn;
+                        console.log = (...a) => { send('log', a); origLog.apply(console, a); };
+                        console.error = (...a) => { send('error', a); origErr.apply(console, a); };
+                        console.warn = (...a) => { send('warn', a); origWarn.apply(console, a); };
+                        window.onerror = function(msg, url, line) {
+                            send('runtime-error', [msg + ' (Baris ' + line + ')']);
+                        };
+                    })();
+                <\/script>
+            `;
+
+            if (file.mode === 'htmlmixed') {
+                frame.srcdoc = runtimeBridge + code;
+                appendConsole('info', `Memuat Live Preview HTML untuk "${file.name}"...`);
+            } else if (file.mode === 'javascript') {
+                frame.srcdoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>${runtimeBridge}</head>
+                    <body style="font-family:monospace;background:#0f1117;color:#e2e8f0;padding:16px;">
+                        <div style="color:#38bdf8;margin-bottom:8px;">▶ Menjalankan ${file.name} (JavaScript Runtime)</div>
+                        <div id="out"></div>
+                        <script>
+                            try {
+                                ${code}
+                            } catch (err) {
+                                console.error(err.toString());
+                            }
+                        <\/script>
+                    </body>
+                    </html>
+                `;
+                appendConsole('info', `Eksekusi JavaScript "${file.name}" dijalankan.`);
+            } else if (file.mode === 'css') {
+                const htmlFile = files.find(f => f.mode === 'htmlmixed');
+                const baseHtml = htmlFile ? htmlFile.content : '<h1>Preview CSS</h1><p>Tambahkan file HTML untuk melihat hasil styling penuh.</p>';
+                frame.srcdoc = `${runtimeBridge}<style>${code}</style>${baseHtml}`;
+                appendConsole('info', `Menerapkan stylesheet "${file.name}" ke Live Preview.`);
+            } else {
+                // Untuk bahasa server/compiled (Python, C++, Java, PHP, SQL, JSON, Markdown)
+                frame.srcdoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <body style="font-family:'JetBrains Mono',monospace;background:#0f1117;color:#e2e8f0;padding:20px;">
+                        <div style="padding:12px;border-radius:8px;background:#1e293b;border:1px solid #334155;">
+                            <strong style="color:#34d399;">✓ Pemeriksaan Sintaks Selesai (${getLanguageLabel(file.mode)})</strong>
+                            <p style="font-size:13px;color:#94a3b8;margin-top:6px;">
+                                File <b>${file.name}</b> telah diverifikasi oleh Tota Studio Code.<br>
+                                Status Error: <b>${errCount} Error</b>.
+                            </p>
+                        </div>
+                        <pre style="margin-top:16px;padding:14px;background:#161922;border-radius:8px;overflow:auto;font-size:12px;">${escapeHtml(code)}</pre>
+                    </body>
+                    </html>
+                `;
+                switchBottomTab('console');
+                appendConsole('info', `[${getLanguageLabel(file.mode)}] Analisis sintaks "${file.name}" selesai (${errCount} error).`);
+            }
+        }
+
+        // Terima pesan console & runtime error dari Iframe Preview
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.source === 'tota-preview') {
+                const { type, message } = event.data;
+                if (type === 'runtime-error' || type === 'error') {
+                    appendConsole('error', message);
+                    notifyStatusBar(`RUNTIME ERROR saat Preview: ${message}`, 'error');
+                } else if (type === 'warn') {
+                    appendConsole('warn', message);
+                } else {
+                    appendConsole('log', message);
+                }
+            }
+        });
+
+        function appendConsole(type, text) {
+            const view = document.getElementById('consoleView');
+            const colors = {
+                log: 'text-slate-200',
+                info: 'text-blue-400',
+                warn: 'text-amber-400',
+                error: 'text-red-400 font-semibold'
+            };
+            const time = new Date().toLocaleTimeString();
+            const line = document.createElement('div');
+            line.className = `${colors[type] || 'text-slate-300'} border-b border-white/5 pb-1`;
+            line.textContent = `[${time}] ${text}`;
+            view.appendChild(line);
+            view.scrollTop = view.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('consoleView').innerHTML = '<div class="text-ide-muted italic">// Console dibersihkan.</div>';
+        }
+
+        // --- BILAH STATUS NOTIFICATION CONTROLLER ---
+        function notifyStatusBar(message, type = 'info') {
+            const bar = document.getElementById('statusBar');
+            const textEl = document.getElementById('statusNotificationText');
+
+            textEl.textContent = message;
+
+            // Reset & apply status color
+            bar.classList.remove('bg-blue-600', 'bg-emerald-600', 'bg-red-600', 'bg-amber-600', 'status-flash');
+            void bar.offsetWidth; // trigger reflow for animation
+
+            if (type === 'error') {
+                bar.classList.add('bg-red-600', 'status-flash');
+            } else if (type === 'success') {
+                bar.classList.add('bg-emerald-600', 'status-flash');
+            } else if (type === 'warning') {
+                bar.classList.add('bg-amber-600', 'status-flash');
+            } else {
+                bar.classList.add('bg-blue-600');
+            }
+        }
+
+        // --- DEVICE FILE SYSTEM (READ & WRITE) ---
+        async function openDeviceFile() {
+            try {
+                if ('showOpenFilePicker' in window) {
+                    const [handle] = await window.showOpenFilePicker({ multiple: false });
+                    const fileData = await handle.getFile();
+                    const text = await fileData.text();
+                    const mode = detectModeFromFilename(fileData.name);
+
+                    const newFile = {
+                        id: 'file-' + Date.now(),
+                        name: fileData.name,
+                        mode: mode,
+                        fileHandle: handle,
+                        isDirty: false,
+                        content: text,
+                        doc: CodeMirror.Doc(text, mode)
+                    };
+
+                    files.push(newFile);
+                    switchToFile(newFile.id);
+                    persistToLocalBackup();
+                    notifyStatusBar(`File perangkat "${fileData.name}" berhasil dibuka (Read/Write aktif).`, 'success');
+                } else {
+                    // Fallback untuk browser yang membatasi File System Access API
+                    document.getElementById('fallbackFileInput').click();
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    notifyStatusBar(`Gagal membuka file perangkat: ${err.message}`, 'error');
+                }
+            }
+        }
+
+        function handleFallbackFileRead(event) {
+            const fileObj = event.target.files[0];
+            if (!fileObj) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const mode = detectModeFromFilename(fileObj.name);
+                const newFile = {
+                    id: 'file-' + Date.now(),
+                    name: fileObj.name,
+                    mode: mode,
+                    fileHandle: null,
+                    isDirty: false,
+                    content: text,
+                    doc: CodeMirror.Doc(text, mode)
+                };
+                files.push(newFile);
+                switchToFile(newFile.id);
+                persistToLocalBackup();
+                notifyStatusBar(`File "${fileObj.name}" berhasil dimuat ke editor.`, 'success');
+            };
+            reader.readAsText(fileObj);
+            event.target.value = '';
+        }
+
+        async function saveCurrentFile(isAutoSave = false) {
+            const file = getActiveFile();
+            if (!file) return;
+
+            file.content = editor.getValue();
+            persistToLocalBackup();
+
+            try {
+                // Jika file sudah terhubung dengan FileHandle perangkat, tulis langsung ke disk!
+                if (file.fileHandle) {
+                    const writable = await file.fileHandle.createWritable();
+                    await writable.write(file.content);
+                    await writable.close();
+
+                    file.isDirty = false;
+                    renderFileList();
+                    renderTabs();
+                    notifyStatusBar(
+                        `${isAutoSave ? '[AUTO-SAVE]' : '[TERSIMPAN]'} "${file.name}" ditulis langsung ke perangkat (${new Date().toLocaleTimeString()}).`,
+                        'success'
+                    );
+                    return;
+                }
+
+                // Jika manual save dan browser mendukung showSaveFilePicker, minta lokasi simpan di perangkat
+                if (!isAutoSave && 'showSaveFilePicker' in window) {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: file.name
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(file.content);
+                    await writable.close();
+
+                    file.fileHandle = handle;
+                    file.name = handle.name;
+                    file.isDirty = false;
+                    renderFileList();
+                    renderTabs();
+                    notifyStatusBar(`File "${file.name}" berhasil disimpan ke perangkat!`, 'success');
+                    return;
+                }
+
+                // Jika Auto-Save berjalan untuk file virtual (belum di-bind ke disk) atau browser tanpa FS API
+                if (isAutoSave) {
+                    file.isDirty = false;
+                    renderFileList();
+                    renderTabs();
+                    notifyStatusBar(
+                        `[AUTO-SAVE] Backup otomatis "${file.name}" tersimpan aman pada ${new Date().toLocaleTimeString()}.`,
+                        'success'
+                    );
+                } else {
+                    // Fallback download file ke perangkat
+                    triggerFallbackDownload(file.name, file.content);
+                    file.isDirty = false;
+                    renderFileList();
+                    renderTabs();
+                    notifyStatusBar(`File "${file.name}" diunduh & disimpan ke perangkat.`, 'success');
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    notifyStatusBar(`Gagal menyimpan file: ${err.message}`, 'error');
+                }
+            }
+        }
+
+        function triggerFallbackDownload(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- AUTO-SAVE SCHEDULER (5 MENIT, 15 MENIT, 30 MENIT, 1 JAM) ---
+        function updateAutoSaveInterval(msString) {
+            const ms = parseInt(msString, 10);
+            autoSaveIntervalMs = ms;
+
+            // Sync kedua dropdown (desktop & mobile)
+            document.getElementById('autoSaveSelect').value = msString;
+            document.getElementById('mobileAutoSaveSelect').value = msString;
+
+            if (ms === 0) {
+                autoSaveSecondsLeft = 0;
+                document.getElementById('statusTimerLabel').textContent = 'Auto-Save: Mati';
+                document.getElementById('autoSaveCountdownText').textContent = 'Auto-save dinonaktifkan';
+                notifyStatusBar('Fitur Auto-Save dinonaktifkan.', 'warning');
+            } else {
+                autoSaveSecondsLeft = Math.floor(ms / 1000);
+                const labelMap = {
+                    300000: '5 Menit',
+                    900000: '15 Menit',
+                    1800000: '30 Menit',
+                    3600000: '1 Jam'
+                };
+                const humanLabel = labelMap[ms] || `${autoSaveSecondsLeft} detik`;
+                document.getElementById('autoSaveCountdownText').textContent = `Auto-save aktif (${humanLabel})`;
+                notifyStatusBar(`Jadwal Auto-Save diatur ke setiap ${humanLabel}.`, 'info');
+            }
+        }
+
+        function startAutoSaveClock() {
+            if (autoSaveTimerId) clearInterval(autoSaveTimerId);
+
+            autoSaveTimerId = setInterval(() => {
+                if (autoSaveIntervalMs <= 0) return;
+
+                autoSaveSecondsLeft--;
+                if (autoSaveSecondsLeft <= 0) {
+                    saveCurrentFile(true);
+                    autoSaveSecondsLeft = Math.floor(autoSaveIntervalMs / 1000);
+                }
+
+                // Format MM:SS atau HH:MM:SS
+                const hrs = Math.floor(autoSaveSecondsLeft / 3600);
+                const mins = Math.floor((autoSaveSecondsLeft % 3600) / 60);
+                const secs = autoSaveSecondsLeft % 60;
+                const formatted = hrs > 0
+                    ? `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+                    : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                document.getElementById('statusTimerLabel').textContent = window.innerWidth < 640 ? formatted : `Auto-Save: ${formatted}`;
+            }, 1000);
+        }
+
+        // --- UI LAYOUT CONTROLS (ANDROID & DESKTOP) ---
+        document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                closeMobileSidebar();
+            }
+        });
+
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.add('hidden');
+        }
+
+        function insertSnippet(str) {
+            if (!editor) return;
+            editor.focus();
+            editor.replaceSelection(str);
+        }
+
+        function switchBottomTab(tab) {
+            const pView = document.getElementById('problemsView');
+            const cView = document.getElementById('consoleView');
+            const pTab = document.getElementById('tabProblems');
+            const cTab = document.getElementById('tabConsole');
+
+            if (tab === 'problems') {
+                pView.classList.remove('hidden');
+                cView.classList.add('hidden');
+                pTab.className = 'text-xs font-semibold text-white border-b-2 border-blue-500 h-9 sm:h-8 flex items-center gap-1.5';
+                cTab.className = 'text-xs font-medium text-ide-muted hover:text-white h-9 sm:h-8 flex items-center gap-1.5';
+            } else {
+                cView.classList.remove('hidden');
+                pView.classList.add('hidden');
+                cTab.className = 'text-xs font-semibold text-white border-b-2 border-blue-500 h-9 sm:h-8 flex items-center gap-1.5';
+                pTab.className = 'text-xs font-medium text-ide-muted hover:text-white h-9 sm:h-8 flex items-center gap-1.5';
+            }
+        }
+
+        function toggleBottomDrawer() {
+            const drawer = document.getElementById('bottomDrawer');
+            drawer.classList.toggle('h-36');
+            drawer.classList.toggle('sm:h-44');
+            drawer.classList.toggle('h-9');
+            drawer.classList.toggle('sm:h-8');
+        }
+
+        // --- UI LAYOUT CONTROLS ---
+        document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+
+        function switchBottomTab(tab) {
+            const pView = document.getElementById('problemsView');
+            const cView = document.getElementById('consoleView');
+            const pTab = document.getElementById('tabProblems');
+            const cTab = document.getElementById('tabConsole');
+
+            if (tab === 'problems') {
+                pView.classList.remove('hidden');
+                cView.classList.add('hidden');
+                pTab.className = 'text-xs font-semibold text-white border-b-2 border-blue-500 h-8 flex items-center gap-1.5';
+                cTab.className = 'text-xs font-medium text-ide-muted hover:text-white h-8 flex items-center gap-1.5';
+            } else {
+                cView.classList.remove('hidden');
+                pView.classList.add('hidden');
+                cTab.className = 'text-xs font-semibold text-white border-b-2 border-blue-500 h-8 flex items-center gap-1.5';
+                pTab.className = 'text-xs font-medium text-ide-muted hover:text-white h-8 flex items-center gap-1.5';
+            }
+        }
+
+        function toggleBottomDrawer() {
+            const drawer = document.getElementById('bottomDrawer');
+            drawer.classList.toggle('h-44');
+            drawer.classList.toggle('h-8');
+        }
+
+        function togglePreviewPane() {
+            const pane = document.getElementById('previewPane');
+            pane.classList.toggle('hidden');
+            pane.classList.toggle('flex');
+        }
+
+        function setupGlobalShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    saveCurrentFile(false);
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CodeForge</string>
+    <string name="app_name">Tota Studio</string>
     <string name="editor_tab">Editor</string>
     <string name="preview_tab">Pratinjau</string>
     <string name="console_tab">Konsol</string>

@@ -1,6 +1,6 @@
 {
-  "name": "CodeForge",
-  "description": "Editor kode Android multi-bahasa lengkap dengan penyorotan sintaks, pengelola proyek, konsol JS, server lokal, dan pratinjau langsung di browser.",
+  "name": "Tota Studio",
+  "description": "Tota Studio Code — Editor kode web & multi-bahasa dengan linting real-time, auto-save, konsol, dan pratinjau browser.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
